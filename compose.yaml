@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: unibiblioteca-db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-unibiblioteca}
+      POSTGRES_USER: ${POSTGRES_USER:-unibiblioteca}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-unibiblioteca123}
+    volumes:
+      - unibiblioteca_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-unibiblioteca} -d $${POSTGRES_DB:-unibiblioteca}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: unibiblioteca-api:1.0.0
+    container_name: unibiblioteca-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: ${DB_URL:-jdbc:postgresql://db:5432/unibiblioteca}
+      DB_USERNAME: ${DB_USERNAME:-unibiblioteca}
+      DB_PASSWORD: ${DB_PASSWORD:-unibiblioteca123}
+      UNIBIBLIOTECA_JWT_SECRET: ${UNIBIBLIOTECA_JWT_SECRET:-uea-unibiblioteca-chave-assinatura-jwt-256-bits-2026}
+      UNIBIBLIOTECA_JWT_EXPIRATION: ${UNIBIBLIOTECA_JWT_EXPIRATION:-3600}
+
+volumes:
+  unibiblioteca_pgdata:

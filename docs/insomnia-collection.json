@@ -1,0 +1,152 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "unibiblioteca-api.uea",
+  "resources": [
+    {
+      "_id": "wrk_unibiblioteca_uea",
+      "_type": "workspace",
+      "name": "UniBiblioteca API - UEA",
+      "description": "Colecao didatica para validacao dos perfis e historias H1 a H10",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_unibiblioteca_dev",
+      "_type": "environment",
+      "parentId": "wrk_unibiblioteca_uea",
+      "name": "Base Environment (dev)",
+      "data": {
+        "base_url": "http://localhost:8081",
+        "jwt_token": ""
+      }
+    },
+    {
+      "_id": "req_auth_token",
+      "_type": "request",
+      "parentId": "wrk_unibiblioteca_uea",
+      "name": "Auth - Emitir Token Bearer (POST /api/auth/token)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/auth/token",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"funcionario@uea.edu.br\",\n  \"senha\": \"123456\"\n}"
+      },
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ]
+    },
+    {
+      "_id": "req_obras_listar",
+      "_type": "request",
+      "parentId": "wrk_unibiblioteca_uea",
+      "name": "H1 - Pesquisar Obras Paginadas (GET /api/obras)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/obras?page=0&size=20"
+    },
+    {
+      "_id": "req_obras_criar",
+      "_type": "request",
+      "parentId": "wrk_unibiblioteca_uea",
+      "name": "Acervo - Cadastrar Obra (POST /api/obras)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/obras",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.jwt_token }}"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"titulo\": \"Arquitetura de Software\",\n  \"autor\": \"Ian Sommerville\",\n  \"isbn\": \"978-8543024974\",\n  \"editora\": \"Pearson\",\n  \"categoria\": \"Engenharia de Software\"\n}"
+      },
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ]
+    },
+    {
+      "_id": "req_reservas_criar",
+      "_type": "request",
+      "parentId": "wrk_unibiblioteca_uea",
+      "name": "H1 - Solicitar Reserva (POST /api/reservas)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/reservas",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.jwt_token }}"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idUsuario\": 1,\n  \"idObra\": 2\n}"
+      },
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ]
+    },
+    {
+      "_id": "req_emprestimos_balcao",
+      "_type": "request",
+      "parentId": "wrk_unibiblioteca_uea",
+      "name": "H6/H4 - Registrar Emprestimo no Balcao (POST /api/emprestimos)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/emprestimos",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.jwt_token }}"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"matriculaUsuario\": \"20261001\",\n  \"codigoEtiqueta\": \"UEA-ESM-001\"\n}"
+      },
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ]
+    },
+    {
+      "_id": "req_emprestimos_renovar",
+      "_type": "request",
+      "parentId": "wrk_unibiblioteca_uea",
+      "name": "H2 - Renovar Emprestimo Online (PATCH /api/emprestimos/1/renovar)",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/emprestimos/1/renovar",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.jwt_token }}"
+      }
+    },
+    {
+      "_id": "req_emprestimos_devolver",
+      "_type": "request",
+      "parentId": "wrk_unibiblioteca_uea",
+      "name": "H7 - Registrar Devolucao Fisica (PATCH /api/emprestimos/1/devolver)",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/emprestimos/1/devolver",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.jwt_token }}"
+      }
+    },
+    {
+      "_id": "req_multas_baixar",
+      "_type": "request",
+      "parentId": "wrk_unibiblioteca_uea",
+      "name": "H7 - Baixar Multa (PATCH /api/multas/1/baixar)",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/multas/1/baixar",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.jwt_token }}"
+      }
+    },
+    {
+      "_id": "req_relatorio_circulacao",
+      "_type": "request",
+      "parentId": "wrk_unibiblioteca_uea",
+      "name": "H10 - Exportar Relatorio Circulacao PDF/CSV (GET /api/relatorios/circulacao)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/relatorios/circulacao?dataInicio=2026-01-01&dataFim=2026-12-31&formato=PDF",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.jwt_token }}"
+      }
+    }
+  ]
+}
