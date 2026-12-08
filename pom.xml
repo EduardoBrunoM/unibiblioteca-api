@@ -18,7 +18,7 @@
     <description>API RESTful didatica em camadas para a plataforma UniBiblioteca</description>
 
     <properties>
-        <java.version>21</java.version>
+        <java.version>25</java.version>
         <springdoc.version>3.2.0</springdoc.version>
     </properties>
 
