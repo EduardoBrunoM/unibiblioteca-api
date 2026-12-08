@@ -19,7 +19,7 @@ services:
 
   api:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
     image: unibiblioteca-api:1.0.0
     container_name: unibiblioteca-api

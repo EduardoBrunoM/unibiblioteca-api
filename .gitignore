@@ -1,6 +1,6 @@
-# Java / Maven
-target/
-!.mvn/wrapper/maven-wrapper.jar
+# Backend (Java / Maven)
+**/target/
+!**/.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 *.class
@@ -8,11 +8,16 @@ target/
 *.war
 *.nar
 *.ear
-*.zip
-*.tar.gz
-*.rar
 hs_err_pid*
 replay_pid*
+
+# Frontend (Angular / Node)
+**/node_modules/
+**/dist/
+**/.angular/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
 # Logs & Databases
 *.log
@@ -29,7 +34,8 @@ replay_pid*
 *.iws
 *.iml
 *.ipr
-.vscode/
+.vscode/*
+!.vscode/settings.json
 .settings/
 .project
 .classpath
