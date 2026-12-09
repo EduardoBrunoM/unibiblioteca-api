@@ -63,6 +63,61 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
+    @Transactional
+    public Usuario atualizarUsuario(
+            Long idUsuario,
+            String nome,
+            String email,
+            String matricula,
+            String senhaBrutaOpcional,
+            TipoUsuario tipoUsuario,
+            StatusConta statusConta
+    ) {
+        Usuario usuario = buscarPorId(idUsuario);
+        if (nome != null && !nome.isBlank()) {
+            usuario.setNome(nome.trim());
+        }
+        if (email != null && !email.isBlank()) {
+            String novoEmail = email.trim();
+            if (!novoEmail.equalsIgnoreCase(usuario.getEmail())
+                    && usuarioRepository.existsByEmailIgnoreCase(novoEmail)) {
+                throw new RegraNegocioException("Já existe outro usuário com o e-mail: " + novoEmail);
+            }
+            usuario.setEmail(novoEmail);
+        }
+        if (matricula != null && !matricula.isBlank()) {
+            String novaMatricula = matricula.trim();
+            if (!novaMatricula.equals(usuario.getMatricula())
+                    && usuarioRepository.existsByMatricula(novaMatricula)) {
+                throw new RegraNegocioException("Já existe outro usuário com a matrícula: " + novaMatricula);
+            }
+            usuario.setMatricula(novaMatricula);
+        }
+        if (senhaBrutaOpcional != null && !senhaBrutaOpcional.isBlank()) {
+            usuario.setSenhaHash(senhaBrutaOpcional);
+        }
+        if (tipoUsuario != null) {
+            usuario.setTipoUsuario(tipoUsuario);
+        }
+        if (statusConta != null) {
+            usuario.setStatusConta(statusConta);
+        }
+        return usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public void excluirUsuario(Long idUsuario) {
+        Usuario usuario = buscarPorId(idUsuario);
+        boolean possuiMultaPendente = multaRepository.existsByEmprestimoUsuarioIdUsuarioAndStatusPagamento(
+                idUsuario,
+                StatusPagamento.PENDENTE
+        );
+        if (possuiMultaPendente) {
+            throw new RegraNegocioException("Não é possível excluir usuário com multas pendentes.");
+        }
+        usuarioRepository.delete(usuario);
+    }
+
     @Transactional(readOnly = true)
     public Usuario buscarPorId(Long idUsuario) {
         return usuarioRepository.findById(idUsuario)

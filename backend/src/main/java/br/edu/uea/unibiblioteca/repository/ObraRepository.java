@@ -12,7 +12,7 @@ public interface ObraRepository extends JpaRepository<Obra, Long>, JpaSpecificat
     Optional<Obra> findByIsbn(String isbn);
 
     boolean existsByIsbn(String isbn);
-
+    
     @EntityGraph(attributePaths = "exemplares")
     Optional<Obra> findComExemplaresByIdObra(Long idObra);
 }

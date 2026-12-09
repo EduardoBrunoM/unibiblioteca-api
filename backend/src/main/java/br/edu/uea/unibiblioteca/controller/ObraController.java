@@ -72,6 +72,12 @@ public class ObraController {
         return converterObraComContadores(atualizada);
     }
 
+    @DeleteMapping("/{idObra}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluirObra(@PathVariable Long idObra) {
+        obraService.excluirObra(idObra);
+    }
+
     private ObraResponseDTO converterObraComContadores(Obra obra) {
         long qtdTotal = obraService.contarTotalExemplares(obra.getIdObra());
         long qtdLivre = obraService.contarExemplaresDisponiveis(obra.getIdObra());

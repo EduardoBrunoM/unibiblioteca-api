@@ -56,6 +56,19 @@ public class ObraService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Obra não encontrada com id: " + idObra));
     }
 
+    @Transactional
+    public void excluirObra(Long idObra) {
+        Obra obra = buscarPorId(idObra);
+        boolean possuiEmprestado = exemplarRepository.countByObraIdObraAndStatus(idObra, StatusExemplar.EMPRESTADO) > 0;
+        boolean possuiReservado = exemplarRepository.countByObraIdObraAndStatus(idObra, StatusExemplar.RESERVADO) > 0;
+        if (possuiEmprestado || possuiReservado) {
+            throw new RegraNegocioException(
+                    "Não é possível excluir a obra pois há exemplares emprestados ou reservados."
+            );
+        }
+        obraRepository.delete(obra);
+    }
+
     @Transactional(readOnly = true)
     public Obra buscarComExemplaresPorId(Long idObra) {
         return obraRepository.findComExemplaresByIdObra(idObra)

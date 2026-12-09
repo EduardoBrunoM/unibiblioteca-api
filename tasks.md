@@ -197,3 +197,8 @@
 - **Incremento 1 (Acesso + Descoberta)**: Fases 1 e 2 (`US1` + `US2` / `H1` consulta).
 - **Incremento 2 (Operação Completa Acadêmica e Balcão)**: Fase 3 (`US2`–`US5` / `H1`–`H8`).
 - **Incremento 3 (Governança RBAC, Resiliência HTTP e Produção Docker)**: Fases 4, 5 e 6 (`US6` / `H9`–`H10` + 3 contêineres).
+
+
+link figma: https://www.figma.com/design/WMRzFawOIKHkleeezuCe4d/UniBiblioteca-%E2%80%93-Interface-e-Prot%C3%B3tipo?node-id=0-1&p=f&t=DPlFcnhonco1ufJs-0
+
+link relatorio tecnico: https://docs.google.com/document/d/1e7RnfhULB0hSsbndpNMXZMiPRD2W7tOx/edit?usp=sharing&ouid=110081650352656876530&rtpof=true&sd=true

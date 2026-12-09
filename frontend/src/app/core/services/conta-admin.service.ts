@@ -61,6 +61,14 @@ export class ContaAdminService {
     return this.http.post<UsuarioResponse>('/api/usuarios', dto);
   }
 
+  atualizarUsuario(idUsuario: number, dto: UsuarioRequest): Observable<UsuarioResponse> {
+    return this.http.put<UsuarioResponse>(`/api/usuarios/${idUsuario}`, dto);
+  }
+
+  excluirUsuario(idUsuario: number): Observable<void> {
+    return this.http.delete<void>(`/api/usuarios/${idUsuario}`);
+  }
+
   obterParametros(): Observable<ParametroCirculacaoResponse> {
     return this.http.get<ParametroCirculacaoResponse>('/api/parametros');
   }

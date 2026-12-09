@@ -54,4 +54,24 @@ public class ExemplarController {
         Exemplar salvo = exemplarService.cadastrarExemplar(payload.idObra(), payload.codigoEtiqueta());
         return ResponseEntity.status(HttpStatus.CREATED).body(ExemplarResponseDTO.de(salvo));
     }
+
+    @PutMapping("/{idExemplar}")
+    public ExemplarResponseDTO editarExemplar(
+            @PathVariable Long idExemplar,
+            @Valid @RequestBody ExemplarRequestDTO payload
+    ) {
+        Exemplar atualizado = exemplarService.atualizarExemplar(
+                idExemplar,
+                payload.codigoEtiqueta(),
+                null,
+                payload.idObra()
+        );
+        return ExemplarResponseDTO.de(atualizado);
+    }
+
+    @DeleteMapping("/{idExemplar}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluirExemplar(@PathVariable Long idExemplar) {
+        exemplarService.excluirExemplar(idExemplar);
+    }
 }

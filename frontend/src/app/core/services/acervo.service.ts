@@ -51,6 +51,10 @@ export class AcervoService {
     return this.http.put<ObraResponse>(`/api/obras/${idObra}`, dto);
   }
 
+  excluirObra(idObra: number): Observable<void> {
+    return this.http.delete<void>(`/api/obras/${idObra}`);
+  }
+
   listarExemplares(filtros: FiltroExemplaresParams = {}): Observable<PaginaResponse<ExemplarResponse>> {
     let params = new HttpParams()
       .set('page', String(filtros.page ?? 0))
@@ -71,5 +75,13 @@ export class AcervoService {
 
   cadastrarExemplar(dto: ExemplarRequest): Observable<ExemplarResponse> {
     return this.http.post<ExemplarResponse>('/api/exemplares', dto);
+  }
+
+  atualizarExemplar(idExemplar: number, dto: ExemplarRequest): Observable<ExemplarResponse> {
+    return this.http.put<ExemplarResponse>(`/api/exemplares/${idExemplar}`, dto);
+  }
+
+  excluirExemplar(idExemplar: number): Observable<void> {
+    return this.http.delete<void>(`/api/exemplares/${idExemplar}`);
   }
 }

@@ -110,4 +110,30 @@ public class UsuarioController {
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioResponseDTO.de(salvo));
     }
+
+    @PutMapping("/{idUsuario}")
+    public UsuarioResponseDTO editarUsuario(
+            @PathVariable Long idUsuario,
+            @Valid @RequestBody UsuarioRequestDTO payload
+    ) {
+        String senhaHash = payload.senha() != null && !payload.senha().isBlank()
+                ? encoder.encode(payload.senha())
+                : null;
+        Usuario atualizado = usuarioService.atualizarUsuario(
+                idUsuario,
+                payload.nome(),
+                payload.email(),
+                payload.matricula(),
+                senhaHash,
+                payload.tipoUsuario(),
+                payload.statusConta()
+        );
+        return UsuarioResponseDTO.de(atualizado);
+    }
+
+    @DeleteMapping("/{idUsuario}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluirUsuario(@PathVariable Long idUsuario) {
+        usuarioService.excluirUsuario(idUsuario);
+    }
 }

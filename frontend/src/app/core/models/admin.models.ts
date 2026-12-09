@@ -4,7 +4,7 @@ export interface UsuarioRequest {
   nome: string;
   email: string;
   matricula: string;
-  senha: string;
+  senha?: string;
   tipoUsuario: TipoUsuario;
   statusConta: StatusConta;
 }
