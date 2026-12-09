@@ -1,0 +1,154 @@
+<div class="catalog-page" data-node-id="2:11">
+  <header class="catalog-header">
+    <div>
+      <span class="catalog-kicker">ACERVO DIGITAL</span>
+      <h1 class="catalog-title">Catálogo de livros</h1>
+      <p class="catalog-subtitle">
+        Pesquise obras por título, autor, categoria ou ISBN e acompanhe a disponibilidade em tempo real.
+      </p>
+    </div>
+
+    @if (podeGerenciarAcervo()) {
+      <a routerLink="/admin/acervo" class="manage-btn" data-testid="btn-gerenciar-acervo">
+        Gerenciar Acervo
+      </a>
+    }
+  </header>
+
+  <form
+    class="filters-card"
+    [formGroup]="formularioFiltros"
+    (ngSubmit)="pesquisar()"
+    aria-label="Filtros do catálogo de obras"
+  >
+    <div class="filters-grid">
+      <div class="filter-field filter-title">
+        <label for="filtro-titulo">Título</label>
+        <input
+          id="filtro-titulo"
+          type="text"
+          formControlName="titulo"
+          placeholder="Ex.: Engenharia de Software"
+        />
+      </div>
+
+      <div class="filter-field">
+        <label for="filtro-autor">Autor</label>
+        <input
+          id="filtro-autor"
+          type="text"
+          formControlName="autor"
+          placeholder="Nome do autor"
+        />
+      </div>
+
+      <div class="filter-field">
+        <label for="filtro-categoria">Categoria</label>
+        <input
+          id="filtro-categoria"
+          type="text"
+          formControlName="categoria"
+          placeholder="Ex.: Engenharia"
+        />
+      </div>
+
+      <div class="filter-field">
+        <label for="filtro-isbn">ISBN</label>
+        <input
+          id="filtro-isbn"
+          type="text"
+          formControlName="isbn"
+          placeholder="978-..."
+        />
+      </div>
+    </div>
+
+    <div class="filters-actions">
+      <button type="submit" class="btn-primary" [disabled]="carregando()" data-testid="btn-pesquisar-obras">
+        {{ carregando() ? 'Buscando...' : 'Pesquisar' }}
+      </button>
+      <button type="button" class="btn-secondary" (click)="limparFiltros()" [disabled]="carregando()">
+        Limpar filtros
+      </button>
+      <span class="results-counter" data-testid="total-obras-encontradas">
+        {{ totalElementos() }} obra(s) encontrada(s)
+      </span>
+    </div>
+  </form>
+
+  @if (erroConsulta(); as erro) {
+    <div class="error-banner" role="alert">{{ erro }}</div>
+  }
+
+  @if (carregando()) {
+    <div class="loading-grid" aria-busy="true">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="skeleton-card"></div>
+      }
+    </div>
+  } @else if (obras().length === 0) {
+    <section class="empty-state" data-testid="catalogo-empty-state">
+      <h2>Nenhuma obra encontrada</h2>
+      <p>Tente ajustar os termos de título, autor ou categoria para ampliar sua busca.</p>
+      <button type="button" class="btn-secondary" (click)="limparFiltros()">
+        Limpar filtros
+      </button>
+    </section>
+  } @else {
+    <section class="books-grid" aria-label="Resultados do catálogo" data-testid="catalogo-grid">
+      @for (obra of obras(); track obra.idObra) {
+        <article class="book-card" [class.book-card-unavailable]="obra.exemplaresDisponiveis === 0">
+          <div
+            class="book-cover-stage"
+            [class.book-cover-stage-unavailable]="obra.exemplaresDisponiveis === 0"
+          >
+            <app-editorial-cover
+              [titulo]="obra.titulo"
+              [autor]="obra.autor"
+              [categoria]="obra.categoria"
+              [editora]="obra.editora"
+              tamanho="md"
+            />
+          </div>
+
+          <div class="book-card-body">
+            <div class="book-meta">
+              <span class="book-category">{{ obra.categoria }}</span>
+              <h3 class="book-title">{{ obra.titulo }}</h3>
+              <p class="book-author">{{ obra.autor }}</p>
+            </div>
+
+            <div class="book-availability">
+              <app-status-pill
+                [texto]="
+                  obra.exemplaresDisponiveis > 0
+                    ? obra.exemplaresDisponiveis + ' de ' + obra.totalExemplares + ' disponível(is)'
+                    : 'Indisponível (0/' + obra.totalExemplares + ')'
+                "
+                [variante]="obra.exemplaresDisponiveis > 0 ? 'success' : 'warning'"
+                [mostrarPonto]="true"
+              />
+            </div>
+
+            <a
+              [routerLink]="['/catalogo', obra.idObra]"
+              class="btn-details"
+              [attr.data-testid]="'ver-detalhes-' + obra.idObra"
+            >
+              Ver detalhes
+            </a>
+          </div>
+        </article>
+      }
+    </section>
+
+    <app-pagination
+      [paginaAtual]="paginaAtual()"
+      [totalPaginas]="totalPaginas()"
+      [totalElementos]="totalElementos()"
+      [ultima]="ultimaPagina()"
+      [carregando]="carregando()"
+      (mudarPagina)="irParaPagina($event)"
+    />
+  }
+</div>

@@ -1,0 +1,146 @@
+<div class="detail-page" data-node-id="2:16">
+  <div class="detail-nav">
+    <a routerLink="/catalogo" class="back-link">← Voltar para o catálogo</a>
+
+    @if (podeGerenciarAcervo()) {
+      <a routerLink="/admin/acervo" class="manage-link" data-testid="btn-detalhe-gerenciar">
+        Gerenciar exemplares
+      </a>
+    }
+  </div>
+
+  @if (carregando()) {
+    <div class="detail-loading" aria-busy="true">Carregando ficha bibliográfica e exemplares...</div>
+  } @else if (erroDetalhe(); as erro) {
+    <div class="detail-error" role="alert">{{ erro }}</div>
+  } @else if (obra(); as item) {
+    <section class="detail-hero">
+      <div class="cover-stage">
+        <app-editorial-cover
+          [titulo]="item.titulo"
+          [autor]="item.autor"
+          [categoria]="item.categoria"
+          [editora]="item.editora"
+          tamanho="lg"
+        />
+      </div>
+
+      <div class="detail-info">
+        <app-status-pill [texto]="item.categoria" variante="info" />
+        <h1 class="detail-title">{{ item.titulo }}</h1>
+        <p class="detail-author">{{ item.autor }}</p>
+
+        <dl class="biblio-strip">
+          <div>
+            <dt>EDITORA</dt>
+            <dd>{{ item.editora }}</dd>
+          </div>
+          <div>
+            <dt>ISBN</dt>
+            <dd>{{ item.isbn }}</dd>
+          </div>
+          <div>
+            <dt>EXEMPLARES</dt>
+            <dd>{{ item.exemplaresDisponiveis }} de {{ item.totalExemplares }} disponíveis</dd>
+          </div>
+        </dl>
+
+        <article class="availability-card" data-node-id="2:6180">
+          <div class="availability-top">
+            <div>
+              <strong class="availability-count">
+                {{ item.exemplaresDisponiveis }} exemplar(es) disponível(is)
+              </strong>
+              <p class="availability-desc">
+                @if (item.exemplaresDisponiveis > 0) {
+                  Há exemplares disponíveis para retirada presencial no balcão da biblioteca.
+                } @else {
+                  Todos os {{ item.totalExemplares }} exemplares estão indisponíveis no momento.
+                }
+              </p>
+            </div>
+            <app-status-pill
+              [texto]="item.exemplaresDisponiveis > 0 ? 'Disponível' : 'Indisponível'"
+              [variante]="item.exemplaresDisponiveis > 0 ? 'success' : 'warning'"
+              [mostrarPonto]="true"
+            />
+          </div>
+
+          @if (podeReservarPerfil()) {
+            <div class="availability-divider"></div>
+            <div class="reservation-row">
+              <div>
+                <strong>Reserva na fila de espera</strong>
+                <p>
+                  @if (item.exemplaresDisponiveis > 0) {
+                    Reserva bloqueada enquanto houver exemplar disponível no acervo.
+                  } @else {
+                    Entre na fila para retirar o livro assim que houver devolução.
+                  }
+                </p>
+              </div>
+              <button
+                type="button"
+                class="reserve-btn"
+                [disabled]="item.exemplaresDisponiveis > 0 || reservando()"
+                (click)="solicitarReserva()"
+                data-testid="btn-solicitar-reserva"
+              >
+                {{ reservando() ? 'Reservando...' : 'Reservar' }}
+              </button>
+            </div>
+
+            @if (reservaConfirmada(); as reserva) {
+              <div class="reserve-feedback reserve-success" role="status" data-testid="reserva-confirmada">
+                Reserva registrada! Posição na fila: <strong>{{ reserva.posicaoFila }}º</strong>.
+              </div>
+            }
+            @if (erroReserva(); as erroRes) {
+              <div class="reserve-feedback reserve-error" role="alert" data-testid="reserva-erro">
+                {{ erroRes }}
+              </div>
+            }
+          }
+        </article>
+      </div>
+    </section>
+
+    <section class="exemplares-section" aria-labelledby="exemplares-heading">
+      <div class="section-header">
+        <h2 id="exemplares-heading">Exemplares físicos cadastrados</h2>
+        <span>{{ exemplares().length }} unidade(s)</span>
+      </div>
+
+      @if (exemplares().length === 0) {
+        <p class="empty-exemplares">Nenhum exemplar físico vinculado a esta obra até o momento.</p>
+      } @else {
+        <div class="table-wrapper">
+          <table class="exemplares-table" data-testid="tabela-exemplares">
+            <thead>
+              <tr>
+                <th>ETIQUETA</th>
+                <th>ISBN</th>
+                <th>SITUAÇÃO</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (ex of exemplares(); track ex.idExemplar) {
+                <tr>
+                  <td><code>{{ ex.codigoEtiqueta }}</code></td>
+                  <td>{{ ex.isbnObra }}</td>
+                  <td>
+                    <app-status-pill
+                      [texto]="ex.status"
+                      [variante]="varianteStatusExemplar(ex.status)"
+                      [mostrarPonto]="true"
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>

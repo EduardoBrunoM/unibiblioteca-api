@@ -19,7 +19,7 @@ services:
 
   api:
     build:
-      context: ./backend
+      context: ./backend  
       dockerfile: Dockerfile
     image: unibiblioteca-api:1.0.0
     container_name: unibiblioteca-api
@@ -36,6 +36,20 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-unibiblioteca123}
       UNIBIBLIOTECA_JWT_SECRET: ${UNIBIBLIOTECA_JWT_SECRET:-uea-unibiblioteca-chave-assinatura-jwt-256-bits-2026}
       UNIBIBLIOTECA_JWT_EXPIRATION: ${UNIBIBLIOTECA_JWT_EXPIRATION:-3600}
+      UNIBIBLIOTECA_SWAGGER_PUBLICO: ${UNIBIBLIOTECA_SWAGGER_PUBLICO:-true}
+
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: unibiblioteca-frontend:1.0.0
+    container_name: unibiblioteca-frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
 
 volumes:
   unibiblioteca_pgdata:

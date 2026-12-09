@@ -1,0 +1,86 @@
+<div class="dashboard-page" data-node-id="2:6">
+  <section class="greeting-banner" data-node-id="2:5832">
+    <div class="greeting-copy">
+      <span class="greeting-kicker">
+        {{ authService.rotuloPerfilAtual() | uppercase }} · PORTAL UNIBIBLIOTECA
+      </span>
+      <h1 data-node-id="2:5840">Olá, {{ authService.primeiroNomeUsuario() }}!</h1>
+      <p data-node-id="2:5841">
+        @if (ehPerfilAcademico()) {
+          Acompanhe o acervo, suas reservas e seus empréstimos em um só lugar.
+        } @else {
+          Acesse rapidamente o catálogo institucional e os módulos operacionais do seu perfil.
+        }
+      </p>
+    </div>
+
+    <div class="greeting-actions">
+      <a routerLink="/catalogo" class="banner-btn-primary">Explorar Catálogo</a>
+      @if (authService.possuiRole('ROLE_FUNCIONARIO')) {
+        <a routerLink="/balcao" class="banner-btn-secondary">Abrir Balcão</a>
+      }
+      @if (authService.possuiRole('ROLE_ADMIN')) {
+        <a routerLink="/admin/parametros" class="banner-btn-secondary">Parâmetros</a>
+      }
+    </div>
+  </section>
+
+  <section class="kpi-grid" aria-label="Indicadores gerais">
+    <app-kpi-card
+      titulo="Obras no acervo"
+      [valor]="totalObrasAcervo()"
+      descricao="Títulos disponíveis para consulta"
+      icone="/assets/figma/nav-grid.svg"
+      destaque="info"
+    />
+    <app-kpi-card
+      titulo="Perfil ativo"
+      [valor]="authService.rotuloPerfilAtual()"
+      descricao="Permissões aplicadas à sessão"
+      icone="/assets/figma/nav-loan.svg"
+      destaque="indigo"
+    />
+    <app-kpi-card
+      titulo="Consulta rápida"
+      valor="20 / pág."
+      descricao="Busca por título, autor, ISBN e categoria"
+      icone="/assets/figma/nav-bookmark.svg"
+      destaque="info"
+    />
+  </section>
+
+  <section class="featured-section" aria-labelledby="featured-heading">
+    <div class="section-header">
+      <h2 id="featured-heading">Livros em destaque</h2>
+      <a routerLink="/catalogo" class="see-all-link">Ver catálogo completo →</a>
+    </div>
+
+    @if (carregando()) {
+      <p class="loading-text">Carregando obras em destaque...</p>
+    } @else {
+      <div class="featured-grid">
+        @for (obra of obrasDestaque(); track obra.idObra) {
+          <a [routerLink]="['/catalogo', obra.idObra]" class="compact-book-card">
+            <app-editorial-cover
+              [titulo]="obra.titulo"
+              [autor]="obra.autor"
+              [categoria]="obra.categoria"
+              [editora]="obra.editora"
+              tamanho="sm"
+            />
+            <div class="compact-book-meta">
+              <span class="compact-category">{{ obra.categoria }}</span>
+              <h3>{{ obra.titulo }}</h3>
+              <p>{{ obra.autor }}</p>
+              <app-status-pill
+                [texto]="obra.exemplaresDisponiveis > 0 ? 'Disponível' : 'Indisponível'"
+                [variante]="obra.exemplaresDisponiveis > 0 ? 'success' : 'warning'"
+                [mostrarPonto]="true"
+              />
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </section>
+</div>

@@ -1,0 +1,49 @@
+<header class="topbar" data-node-id="2:9">
+  <div class="breadcrumb" aria-label="Localização atual" data-node-id="2:5113">
+    <span class="breadcrumb-root" data-node-id="2:5114">Biblioteca</span>
+    <span class="breadcrumb-sep" aria-hidden="true" data-node-id="2:5115">/</span>
+    <span class="breadcrumb-current" data-node-id="2:5116">{{ secaoAtual() }}</span>
+  </div>
+
+  <div class="topbar-actions">
+    <button
+      type="button"
+      class="notification-btn"
+      aria-label="Notificações acadêmicas"
+      title="Notificações"
+      data-node-id="2:5117"
+    >
+      <img src="/assets/figma/icon-bell.svg" alt="" width="19" height="19" />
+    </button>
+
+    <div class="account-chip" data-node-id="2:5059">
+      <div class="account-avatar" data-node-id="2:5060">
+        <span data-node-id="2:5061">{{ authService.iniciaisUsuario() }}</span>
+      </div>
+      <div class="account-meta" data-node-id="2:5062">
+        <span class="account-name" data-node-id="2:5063">
+          {{ authService.sessao()?.nome || 'Usuário' }}
+        </span>
+        <span class="account-role" data-node-id="2:5064">
+          {{ authService.rotuloPerfilAtual() }}
+        </span>
+      </div>
+      <img
+        src="/assets/figma/icon-chevron-down.svg"
+        alt=""
+        width="15"
+        height="15"
+        class="account-chev"
+      />
+    </div>
+
+    <button
+      type="button"
+      class="logout-btn"
+      (click)="encerrarSessao()"
+      data-testid="logout-btn"
+    >
+      Sair
+    </button>
+  </div>
+</header>

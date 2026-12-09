@@ -1,0 +1,236 @@
+<div class="account-page">
+  <header class="account-header">
+    <div>
+      <span class="account-kicker">MINHA CONTA · PRAZO {{ prazoDiasPerfil() }} DIAS · LIMITE {{ limiteObrasPerfil() }} OBRAS</span>
+      <h1>Minha Conta Acadêmica</h1>
+      <p>Acompanhe seus empréstimos ativos, renove prazos online (+7 dias), gerencie reservas e consulte multas.</p>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <app-kpi-card
+      titulo="Empréstimos ativos"
+      [valor]="emprestimosAtivos().length"
+      [descricao]="'Limite de ' + limiteObrasPerfil() + ' obras simultâneas'"
+      icone="/assets/figma/nav-loan.svg"
+      destaque="info"
+    />
+    <app-kpi-card
+      titulo="Reservas na fila"
+      [valor]="reservas().length"
+      descricao="Solicitações registradas no acervo"
+      icone="/assets/figma/nav-bookmark.svg"
+      destaque="indigo"
+    />
+    <app-kpi-card
+      titulo="Multas pendentes"
+      [valor]="(totalMultasPendentes() | currency: 'BRL' : 'symbol' : '1.2-2') ?? 'R$ 0,00'"
+      [descricao]="possuiMultaPendente() ? 'Regularize no balcão presencial' : 'Nenhuma pendência financeira'"
+      icone="/assets/figma/nav-wallet.svg"
+      [destaque]="possuiMultaPendente() ? 'warning' : 'info'"
+    />
+  </section>
+
+  @if (mensagemSucesso(); as ok) {
+    <div class="feedback-banner feedback-success" role="status" data-testid="minha-conta-sucesso">{{ ok }}</div>
+  }
+  @if (mensagemErro(); as err) {
+    <div class="feedback-banner feedback-error" role="alert" data-testid="minha-conta-erro">{{ err }}</div>
+  }
+
+  <nav class="tabs-bar" aria-label="Seções da Minha Conta">
+    <button type="button" [class.tab-active]="abaAtiva() === 'emprestimos'" (click)="selecionarAba('emprestimos')">
+      Empréstimos Ativos ({{ emprestimosAtivos().length }})
+    </button>
+    <button type="button" [class.tab-active]="abaAtiva() === 'reservas'" (click)="selecionarAba('reservas')">
+      Minhas Reservas ({{ reservas().length }})
+    </button>
+    <button type="button" [class.tab-active]="abaAtiva() === 'historico'" (click)="selecionarAba('historico')">
+      Histórico ({{ historicoEmprestimos().length }})
+    </button>
+    <button type="button" [class.tab-active]="abaAtiva() === 'multas'" (click)="selecionarAba('multas')">
+      Multas ({{ multas().length }})
+    </button>
+  </nav>
+
+  @if (carregando()) {
+    <div class="panel-card">Carregando informações da sua conta...</div>
+  } @else {
+    @if (abaAtiva() === 'emprestimos') {
+      <section class="panel-card">
+        @if (emprestimosAtivos().length === 0) {
+          <p class="empty-msg">Você não possui empréstimos ativos no momento.</p>
+        } @else {
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>OBRA</th>
+                  <th>ETIQUETA</th>
+                  <th>DEVOLUÇÃO PREVISTA</th>
+                  <th>RENOVAÇÕES</th>
+                  <th>SITUAÇÃO</th>
+                  <th>AÇÃO</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (emp of emprestimosAtivos(); track emp.idEmprestimo) {
+                  <tr>
+                    <td><strong>{{ emp.tituloObra }}</strong></td>
+                    <td><code>{{ emp.codigoEtiqueta }}</code></td>
+                    <td>{{ emp.dataDevolucaoPrevista | date: 'dd/MM/yyyy' }}</td>
+                    <td>{{ emp.qtdRenovacoes }} / 3</td>
+                    <td>
+                      <app-status-pill
+                        [texto]="estaVencido(emp) ? 'Em atraso' : 'No prazo'"
+                        [variante]="estaVencido(emp) ? 'warning' : 'success'"
+                        [mostrarPonto]="true"
+                      />
+                    </td>
+                    <td>
+                      <div class="action-cell">
+                        <button
+                          type="button"
+                          class="btn-renew"
+                          [disabled]="motivoBloqueioRenovacao(emp) !== null || renovandoId() === emp.idEmprestimo"
+                          (click)="renovar(emp)"
+                          [attr.data-testid]="'btn-renovar-' + emp.idEmprestimo"
+                        >
+                          {{ renovandoId() === emp.idEmprestimo ? 'Renovando...' : 'Renovar (+7 dias)' }}
+                        </button>
+                        @if (motivoBloqueioRenovacao(emp); as motivo) {
+                          <small class="block-reason">{{ motivo }}</small>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
+    @if (abaAtiva() === 'reservas') {
+      <section class="panel-card">
+        @if (reservas().length === 0) {
+          <p class="empty-msg">Nenhuma reserva registrada.</p>
+        } @else {
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>OBRA</th>
+                  <th>POSIÇÃO NA FILA</th>
+                  <th>DATA</th>
+                  <th>STATUS</th>
+                  <th>AÇÃO</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (res of reservas(); track res.idReserva) {
+                  <tr>
+                    <td><strong>{{ res.tituloObra }}</strong></td>
+                    <td>{{ res.posicaoFila }}º</td>
+                    <td>{{ res.dataReserva | date: 'dd/MM/yyyy' }}</td>
+                    <td>
+                      <app-status-pill
+                        [texto]="res.status"
+                        [variante]="res.status === 'ATIVA' ? 'info' : 'neutral'"
+                      />
+                    </td>
+                    <td>
+                      @if (res.status === 'ATIVA') {
+                        <button
+                          type="button"
+                          class="btn-cancel"
+                          [disabled]="cancelandoReservaId() === res.idReserva"
+                          (click)="cancelarReserva(res)"
+                        >
+                          {{ cancelandoReservaId() === res.idReserva ? 'Cancelando...' : 'Cancelar' }}
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
+    @if (abaAtiva() === 'historico') {
+      <section class="panel-card">
+        @if (historicoEmprestimos().length === 0) {
+          <p class="empty-msg">Nenhum empréstimo concluído no histórico.</p>
+        } @else {
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>OBRA</th>
+                  <th>ETIQUETA</th>
+                  <th>RETIRADA</th>
+                  <th>DEVOLUÇÃO EFETIVA</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (hist of historicoEmprestimos(); track hist.idEmprestimo) {
+                  <tr>
+                    <td><strong>{{ hist.tituloObra }}</strong></td>
+                    <td><code>{{ hist.codigoEtiqueta }}</code></td>
+                    <td>{{ hist.dataEmprestimo | date: 'dd/MM/yyyy' }}</td>
+                    <td>{{ hist.dataDevolucaoEfetiva | date: 'dd/MM/yyyy' }}</td>
+                    <td><app-status-pill [texto]="hist.status" variante="neutral" /></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
+    @if (abaAtiva() === 'multas') {
+      <section class="panel-card">
+        @if (multas().length === 0) {
+          <p class="empty-msg">Você não possui multas registradas.</p>
+        } @else {
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>OBRA</th>
+                  <th>VALOR</th>
+                  <th>GERAÇÃO</th>
+                  <th>PAGAMENTO</th>
+                  <th>SITUAÇÃO</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (multa of multas(); track multa.idMulta) {
+                  <tr>
+                    <td><strong>{{ multa.tituloObra }}</strong></td>
+                    <td>{{ multa.valor | currency: 'BRL' : 'symbol' : '1.2-2' }}</td>
+                    <td>{{ multa.dataGeracao | date: 'dd/MM/yyyy' }}</td>
+                    <td>{{ multa.dataPagamento ? (multa.dataPagamento | date: 'dd/MM/yyyy') : '—' }}</td>
+                    <td>
+                      <app-status-pill
+                        [texto]="multa.statusPagamento"
+                        [variante]="multa.statusPagamento === 'PENDENTE' ? 'warning' : 'success'"
+                        [mostrarPonto]="true"
+                      />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  }
+</div>

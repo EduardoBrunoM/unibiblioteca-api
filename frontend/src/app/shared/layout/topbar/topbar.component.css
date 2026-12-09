@@ -1,0 +1,134 @@
+.topbar {
+  height: 76px;
+  background-color: var(--ub-surface-card);
+  border-bottom: 1px solid var(--ub-border-header);
+  padding: 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 17px;
+  min-width: 0;
+}
+
+.breadcrumb-root {
+  font-weight: 500;
+  color: var(--ub-text-muted);
+}
+
+.breadcrumb-sep {
+  color: var(--ub-text-subtle);
+}
+
+.breadcrumb-current {
+  font-weight: 600;
+  color: var(--ub-heading-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.notification-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  border: 1px solid var(--ub-border-subtle);
+  background-color: var(--ub-surface-card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.notification-btn:hover {
+  background-color: var(--ub-bg-canvas);
+}
+
+.account-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.account-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--ub-tint-info-bg);
+  color: var(--ub-navy-primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.account-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.account-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+  color: var(--ub-heading-ink);
+  white-space: nowrap;
+}
+
+.account-role {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+  color: var(--ub-text-muted);
+  white-space: nowrap;
+}
+
+.account-chev {
+  opacity: 0.75;
+}
+
+.logout-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--ub-border-subtle);
+  background-color: var(--ub-surface-card);
+  color: var(--ub-navy-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.logout-btn:hover {
+  background-color: var(--ub-tint-info-bg);
+  border-color: #bcd7f0;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 0 18px;
+  }
+
+  .account-meta,
+  .account-chev {
+    display: none;
+  }
+}

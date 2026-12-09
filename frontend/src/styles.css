@@ -1,0 +1,67 @@
+:root {
+  --ub-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Paleta Institucional Extraída do Figma (WMRzFawOIKHkleeezuCe4d) */
+  --ub-navy-primary: #163b65;
+  --ub-navy-hover: #112f51;
+  --ub-navy-active-nav: #28517c;
+  --ub-heading-ink: #142d49;
+  --ub-accent-blue: #2878b5;
+  --ub-accent-blue-dark: #205e97;
+  --ub-accent-label: #236596;
+
+  --ub-bg-canvas: #f4f7fb;
+  --ub-surface-card: #ffffff;
+  --ub-border-subtle: #dce6f0;
+  --ub-border-header: #e4ecf3;
+
+  --ub-text-muted: #526981;
+  --ub-text-subtle: #758aa0;
+  --ub-sky-soft: #bcd7f0;
+  --ub-sky-bright: #8fc6f0;
+
+  --ub-tint-info-bg: #e8f2fa;
+  --ub-tint-indigo-bg: #e9eef9;
+  --ub-tint-warning-bg: #fff0df;
+  --ub-tint-warning-text: #875014;
+  --ub-tint-danger-bg: #fdecec;
+  --ub-tint-danger-border: #f5c2c7;
+  --ub-tint-danger-text: #9e2a2b;
+  --ub-tint-success-bg: #e8f6ef;
+  --ub-tint-success-text: #1b6b46;
+
+  --ub-radius-input: 9px;
+  --ub-radius-button: 9px;
+  --ub-radius-card: 12px;
+  --ub-radius-pill: 20px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--ub-font-sans);
+  background-color: var(--ub-bg-canvas);
+  color: var(--ub-heading-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

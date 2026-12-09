@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="410.4" height="266.4" viewBox="0 0 410.4 266.4" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="coordinate-grid">
+<path id="Vector" opacity="0.09" d="M0 20H120V40M0 40H140M0 60H100V0M0 80H60V0M20 0V100M40 0V100M80 0V60" stroke-width="0.8" stroke="#9CCCDD"/>
+<path id="Vector_2" opacity="0.22" d="M20 20H100M20 40H100M40 20V60M60 20V60M80 20V40" stroke-width="0.8" stroke="#9CCCDD"/>
+<path id="Vector_3" opacity="0.08" d="M410 186H290V226H410M270 206H410V246H310V186M330 186V266H390V186M350 186V266M370 186V266" stroke-width="0.8" stroke="#9CCCDD"/>
+<path id="Vector_4" opacity="0.21" d="M330 206H390V246H350V206M330 226H390M370 206V246" stroke-width="0.8" stroke="#9CCCDD"/>
+</g>
+</svg>

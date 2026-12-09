@@ -1,0 +1,203 @@
+<div class="balcao-page">
+  <header class="balcao-header">
+    <div>
+      <span class="balcao-kicker">ATENDIMENTO PRESENCIAL · ROLE_FUNCIONARIO</span>
+      <h1>Balcão de Empréstimos, Devoluções e Multas</h1>
+      <p>Registre retiradas físicas, devoluções com apuração de atraso e quitação de multas.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-notify"
+      [disabled]="notificandoAtrasos()"
+      (click)="notificarAtrasos()"
+      data-testid="btn-notificar-atrasos"
+    >
+      {{ notificandoAtrasos() ? 'Notificando...' : 'Notificar Atrasos (> 24h)' }}
+    </button>
+  </header>
+
+  @if (mensagemSucesso(); as ok) {
+    <div class="alert alert-success" role="status" data-testid="balcao-sucesso">{{ ok }}</div>
+  }
+  @if (mensagemErro(); as err) {
+    <div class="alert alert-error" role="alert" data-testid="balcao-erro">{{ err }}</div>
+  }
+
+  <nav class="tabs-bar" aria-label="Operações do balcão">
+    <button type="button" [class.tab-active]="abaAtiva() === 'retirada'" (click)="selecionarAba('retirada')">
+      Retirada Física
+    </button>
+    <button type="button" [class.tab-active]="abaAtiva() === 'devolucao'" (click)="selecionarAba('devolucao')">
+      Devolução Física ({{ emprestimosAtivos().length }})
+    </button>
+    <button type="button" [class.tab-active]="abaAtiva() === 'multas'" (click)="selecionarAba('multas')">
+      Gestão de Multas ({{ multas().length }})
+    </button>
+  </nav>
+
+  @if (abaAtiva() === 'retirada') {
+    <section class="panel-card">
+      <h2>Registrar Empréstimo Físico</h2>
+      <form class="inline-form" [formGroup]="formEmprestimo" (ngSubmit)="registrarEmprestimo()" novalidate>
+        <div class="field">
+          <label for="balcao-matricula">Matrícula do Leitor *</label>
+          <input id="balcao-matricula" type="text" formControlName="matriculaUsuario" placeholder="Ex.: 20261001" />
+        </div>
+        <div class="field">
+          <label for="balcao-etiqueta">Código de Etiqueta *</label>
+          <input id="balcao-etiqueta" type="text" formControlName="codigoEtiqueta" placeholder="Ex.: UEA-ESM-001" />
+        </div>
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="formEmprestimo.invalid || processando()"
+          data-testid="btn-registrar-emprestimo"
+        >
+          {{ processando() ? 'Registrando...' : 'Confirmar Empréstimo' }}
+        </button>
+      </form>
+
+      @if (comprovanteEmprestimo(); as comp) {
+        <article class="receipt-card" data-testid="comprovante-emprestimo">
+          <h3>Comprovante de Retirada</h3>
+          <p><strong>Leitor:</strong> {{ comp.nomeUsuario }} ({{ comp.matriculaUsuario }})</p>
+          <p><strong>Obra:</strong> {{ comp.tituloObra }} · Etiqueta: <code>{{ comp.codigoEtiqueta }}</code></p>
+          <p><strong>Devolução prevista:</strong> {{ comp.dataDevolucaoPrevista | date: 'dd/MM/yyyy' }}</p>
+        </article>
+      }
+    </section>
+  }
+
+  @if (abaAtiva() === 'devolucao') {
+    <section class="panel-card">
+      <h2>Registrar Devolução Física</h2>
+      <form class="inline-form" [formGroup]="formDevolucao" (ngSubmit)="registrarDevolucaoPorEtiqueta()" novalidate>
+        <div class="field">
+          <label for="devolucao-etiqueta">Código de Etiqueta do Exemplar *</label>
+          <input id="devolucao-etiqueta" type="text" formControlName="codigoEtiqueta" placeholder="Ex.: UEA-ESM-001" />
+        </div>
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="formDevolucao.invalid || processando()"
+          data-testid="btn-registrar-devolucao"
+        >
+          {{ processando() ? 'Processando...' : 'Confirmar Devolução' }}
+        </button>
+      </form>
+
+      @if (resultadoDevolucao(); as dev) {
+        <article class="receipt-card" data-testid="resumo-devolucao">
+          <h3>Resumo da Devolução</h3>
+          <p><strong>Obra:</strong> {{ dev.tituloObra }} · <code>{{ dev.codigoEtiqueta }}</code></p>
+          <p><strong>Status:</strong> {{ dev.status }}</p>
+          @if (dev.multa; as multaGerada) {
+            <div class="fine-alert" data-testid="multa-gerada-devolucao">
+              <span>
+                Multa gerada por atraso:
+                <strong>{{ multaGerada.valor | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+                ({{ multaGerada.statusPagamento }})
+              </span>
+              @if (multaGerada.statusPagamento === 'PENDENTE') {
+                <button
+                  type="button"
+                  class="btn-pay"
+                  [disabled]="baixandoMultaId() === multaGerada.idMulta"
+                  (click)="baixarMulta(multaGerada.idMulta)"
+                  data-testid="btn-baixar-multa-devolucao"
+                >
+                  Confirmar Baixa / Quitação
+                </button>
+              }
+            </div>
+          }
+        </article>
+      }
+
+      <h3 class="sub-heading">Empréstimos Ativos</h3>
+      @if (emprestimosAtivos().length === 0) {
+        <p class="empty-msg">Nenhum empréstimo ativo no momento.</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>LEITOR</th>
+                <th>OBRA</th>
+                <th>ETIQUETA</th>
+                <th>PREVISTA</th>
+                <th>AÇÃO</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (emp of emprestimosAtivos(); track emp.idEmprestimo) {
+                <tr>
+                  <td>{{ emp.nomeUsuario }} ({{ emp.matriculaUsuario }})</td>
+                  <td>{{ emp.tituloObra }}</td>
+                  <td><code>{{ emp.codigoEtiqueta }}</code></td>
+                  <td>{{ emp.dataDevolucaoPrevista | date: 'dd/MM/yyyy' }}</td>
+                  <td>
+                    <button type="button" class="btn-secondary" (click)="devolverPelaLista(emp)">
+                      Devolver
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  @if (abaAtiva() === 'multas') {
+    <section class="panel-card">
+      <h2>Multas Registradas</h2>
+      @if (multas().length === 0) {
+        <p class="empty-msg">Nenhuma multa encontrada.</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>LEITOR</th>
+                <th>OBRA</th>
+                <th>VALOR</th>
+                <th>SITUAÇÃO</th>
+                <th>AÇÃO</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of multas(); track m.idMulta) {
+                <tr>
+                  <td>{{ m.nomeUsuario }} ({{ m.matriculaUsuario }})</td>
+                  <td>{{ m.tituloObra }}</td>
+                  <td>{{ m.valor | currency: 'BRL' : 'symbol' : '1.2-2' }}</td>
+                  <td>
+                    <app-status-pill
+                      [texto]="m.statusPagamento"
+                      [variante]="m.statusPagamento === 'PENDENTE' ? 'warning' : 'success'"
+                      [mostrarPonto]="true"
+                    />
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn-pay"
+                      [disabled]="m.statusPagamento === 'PAGA' || baixandoMultaId() === m.idMulta"
+                      (click)="baixarMulta(m.idMulta)"
+                      [attr.data-testid]="'btn-baixar-multa-' + m.idMulta"
+                    >
+                      {{ m.statusPagamento === 'PAGA' ? 'Quitada' : 'Registrar Quitação' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>

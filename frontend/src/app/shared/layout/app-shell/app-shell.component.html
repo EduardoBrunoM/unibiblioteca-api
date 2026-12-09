@@ -1,0 +1,25 @@
+<div class="shell-container">
+  <app-sidebar />
+
+  <div class="shell-workspace">
+    <app-topbar [secaoAtual]="tituloSecaoAtual()" />
+
+    <main class="shell-content">
+      @if (authService.avisoPermissao(); as mensagemPermissao) {
+        <div class="permission-warning-banner" role="alert" data-testid="permission-denied-banner">
+          <span>{{ mensagemPermissao }}</span>
+          <button
+            type="button"
+            class="dismiss-warning-btn"
+            (click)="fecharAvisoPermissao()"
+            aria-label="Fechar aviso de permissão"
+          >
+            Fechar
+          </button>
+        </div>
+      }
+
+      <router-outlet />
+    </main>
+  </div>
+</div>

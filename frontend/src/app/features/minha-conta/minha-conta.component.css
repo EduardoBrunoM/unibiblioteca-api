@@ -1,0 +1,157 @@
+.account-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.account-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--ub-accent-blue);
+  margin-bottom: 4px;
+}
+
+.account-header h1 {
+  margin: 0;
+  font-size: 28px;
+  color: var(--ub-heading-ink);
+}
+
+.account-header p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--ub-text-muted);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.feedback-banner {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.feedback-success {
+  background-color: var(--ub-tint-success-bg);
+  color: var(--ub-tint-success-text);
+}
+
+.feedback-error {
+  background-color: var(--ub-tint-danger-bg);
+  color: var(--ub-tint-danger-text);
+}
+
+.tabs-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tabs-bar button {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--ub-border-subtle);
+  background-color: var(--ub-surface-card);
+  color: var(--ub-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs-bar button.tab-active {
+  background-color: var(--ub-navy-primary);
+  border-color: var(--ub-navy-primary);
+  color: #ffffff;
+}
+
+.panel-card {
+  background-color: var(--ub-surface-card);
+  border: 1px solid var(--ub-border-subtle);
+  border-radius: var(--ub-radius-card);
+  padding: 20px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--ub-text-muted);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ub-border-subtle);
+}
+
+.data-table td {
+  padding: 12px;
+  font-size: 13.5px;
+  color: var(--ub-heading-ink);
+  border-bottom: 1px solid #eef3f8;
+}
+
+.action-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.btn-renew,
+.btn-cancel {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-renew {
+  border: none;
+  background-color: var(--ub-navy-primary);
+  color: #ffffff;
+}
+
+.btn-renew:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-cancel {
+  border: 1px solid var(--ub-border-subtle);
+  background-color: var(--ub-surface-card);
+  color: var(--ub-tint-danger-text);
+}
+
+.block-reason {
+  font-size: 11px;
+  color: var(--ub-tint-warning-text);
+}
+
+.empty-msg {
+  margin: 0;
+  color: var(--ub-text-muted);
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
